@@ -1,0 +1,5 @@
+model,task,oob_score,definition
+Bagging,regression,0.9055798126876793,R2
+Random Forest,regression,0.9097023879571632,R2
+Bagging,classification,0.7234375,accuracy
+Random Forest,classification,0.7275,accuracy

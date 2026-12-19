@@ -1,0 +1,39 @@
+model,task,params,mean_selection_metric,selection_metric,std,fold_early_stop_rounds
+Linear,regression,"{""target"": ""Raw""}",0.8602097269929931,R2,0.021828712880925347,[]
+Linear,regression,"{""target"": ""Log""}",0.952068289227517,R2,0.011803706123414219,[]
+Polynomial,regression,"{""target"": ""Raw"", ""alpha"": 1.0}",0.9293100092214075,R2,0.01527051049601677,[]
+Polynomial,regression,"{""target"": ""Log"", ""alpha"": 1.0}",0.9895392505615075,R2,0.0045934055766788506,[]
+Ridge,regression,"{""target"": ""Raw"", ""alpha"": 1.0}",0.8601385318148512,R2,0.02168513395208714,[]
+Ridge,regression,"{""target"": ""Log"", ""alpha"": 1.0}",0.9514749982940238,R2,0.01173908302657865,[]
+Lasso,regression,"{""target"": ""Raw"", ""alpha"": 0.001}",0.860059624635543,R2,0.021663023577777753,[]
+Lasso,regression,"{""target"": ""Log"", ""alpha"": 0.001}",0.9477883860423777,R2,0.011436703391236732,[]
+Elastic Net,regression,"{""target"": ""Raw"", ""alpha"": 0.001, ""l1_ratio"": 0.5}",0.8600265675125629,R2,0.021568895217639737,[]
+Elastic Net,regression,"{""target"": ""Log"", ""alpha"": 0.001, ""l1_ratio"": 0.5}",0.949004707375819,R2,0.01166263529343164,[]
+Decision Tree,regression,"{""max_depth"": 4, ""min_samples_leaf"": 8}",0.6254439118768209,R2,0.03654385791125651,[]
+Decision Tree,regression,"{""max_depth"": 8, ""min_samples_leaf"": 5}",0.7969887275412318,R2,0.027501303245284627,[]
+Decision Tree,regression,"{""max_depth"": 12, ""min_samples_leaf"": 3}",0.8088822403165444,R2,0.043023147653653594,[]
+Bagging,regression,"{""max_depth"": 8, ""max_samples"": 0.8, ""n_estimators"": 60}",0.8823742909368555,R2,0.017186903252384374,[]
+Bagging,regression,"{""max_depth"": 12, ""max_samples"": 1.0, ""n_estimators"": 60}",0.8968858542892282,R2,0.013411976487210748,[]
+Random Forest,regression,"{""max_depth"": 10, ""min_samples_leaf"": 3, ""n_estimators"": 80}",0.9011680629287862,R2,0.01509068512436402,[]
+Random Forest,regression,"{""max_depth"": null, ""min_samples_leaf"": 2, ""n_estimators"": 80}",0.9059467481055927,R2,0.011767172176083912,[]
+AdaBoost,regression,"{""depth"": 2, ""learning_rate"": 0.08}",0.39739196906051666,R2,0.04765073840918954,"[34, 11, 24, 14, 37]"
+AdaBoost,regression,"{""depth"": 4, ""learning_rate"": 0.05}",0.6855420760443668,R2,0.027327087746434033,"[9, 17, 30, 22, 15]"
+XGBoost,regression,"{""depth"": 3, ""learning_rate"": 0.06}",0.9236396605756625,R2,0.015781440055312745,"[220, 220, 220, 220, 220]"
+XGBoost,regression,"{""depth"": 5, ""learning_rate"": 0.04}",0.9403269814162014,R2,0.01435982610019545,"[220, 220, 220, 220, 219]"
+ANN original,regression,{},0.9630005537626263,R2,0.0077498842259798905,[]
+ANN shared,regression,{},0.9626995114263227,R2,0.006150931922481878,[]
+Logistic Regression,classification,"{""C"": 0.03}",0.7549112911263623,ROC_AUC,0.011803718072240768,[]
+Logistic Regression,classification,"{""C"": 0.1}",0.7556801509267251,ROC_AUC,0.010452908571488957,[]
+Decision Tree,classification,"{""max_depth"": 4, ""min_samples_leaf"": 8}",0.6836746081685071,ROC_AUC,0.015938351354793052,[]
+Decision Tree,classification,"{""max_depth"": 8, ""min_samples_leaf"": 5}",0.6545401314983647,ROC_AUC,0.025141619619150193,[]
+Decision Tree,classification,"{""max_depth"": 12, ""min_samples_leaf"": 3}",0.615655357719637,ROC_AUC,0.017008100445531735,[]
+Bagging,classification,"{""max_depth"": 8, ""max_samples"": 0.8, ""n_estimators"": 60}",0.7252862985637453,ROC_AUC,0.009761364375632048,[]
+Bagging,classification,"{""max_depth"": 12, ""max_samples"": 1.0, ""n_estimators"": 60}",0.7208033207228735,ROC_AUC,0.011346763017774772,[]
+Random Forest,classification,"{""max_depth"": 10, ""min_samples_leaf"": 3, ""n_estimators"": 80}",0.7227224024757253,ROC_AUC,0.00851194646617949,[]
+Random Forest,classification,"{""max_depth"": null, ""min_samples_leaf"": 2, ""n_estimators"": 80}",0.7191822520435036,ROC_AUC,0.008601349941450218,[]
+AdaBoost,classification,"{""depth"": 2, ""learning_rate"": 0.08}",0.7351694720165023,ROC_AUC,0.007596066430702821,"[71, 96, 95, 100, 43]"
+AdaBoost,classification,"{""depth"": 4, ""learning_rate"": 0.05}",0.7308031924322779,ROC_AUC,0.015016341895589057,"[53, 34, 93, 35, 83]"
+XGBoost,classification,"{""depth"": 3, ""learning_rate"": 0.06}",0.7397828470947301,ROC_AUC,0.013816373687648282,"[18, 34, 72, 42, 85]"
+XGBoost,classification,"{""depth"": 5, ""learning_rate"": 0.04}",0.7314165204137154,ROC_AUC,0.02148802704794045,"[19, 2, 98, 46, 118]"
+ANN original,classification,{},0.7213564434717341,ROC_AUC,0.01599519102875469,[]
+ANN shared,classification,{},0.7469330630642179,ROC_AUC,0.013501716779947085,[]
