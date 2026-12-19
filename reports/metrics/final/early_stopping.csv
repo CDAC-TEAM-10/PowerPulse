@@ -1,0 +1,5 @@
+model,task,best_rounds,validation_rounds
+AdaBoost,regression,3,15
+XGBoost,regression,218,220
+AdaBoost,classification,37,49
+XGBoost,classification,118,133

@@ -1,0 +1,52 @@
+{
+  "train_sha256": "a0d6f030cade55371203587a4a6639f6f198869aaf007bbaa23d5d421812a184",
+  "test_sha256": "a287b1d704fc2c16209cba29be43d04b6ccfdb77eda2bf646e92a7bb1244d0e9",
+  "python": "3.12.16",
+  "sklearn": "1.8.0",
+  "xgboost": "3.4.1",
+  "regression_model": "Polynomial",
+  "classification_model": "Logistic Regression",
+  "regression_params": {
+    "target": "Log",
+    "alpha": 1.0
+  },
+  "classification_params": {
+    "C": 0.1
+  },
+  "threshold": 0.3177272185978026,
+  "threshold_selection": "max F1 on development OOF; no test or holdout tuning",
+  "cv_regression": {
+    "RMSE": 0.243675901201019,
+    "MAE": 0.12142483220471949,
+    "R2": 0.9895392505615075
+  },
+  "cv_classification": {
+    "Accuracy": 0.7353124999999999,
+    "Precision": 0.642279954360981,
+    "Recall": 0.40910370057689605,
+    "F1": 0.499576608204228,
+    "ROC_AUC": 0.7556801509267251
+  },
+  "holdout_regression": {
+    "RMSE": 0.44061287970203555,
+    "MAE": 0.13453831127420768,
+    "R2": 0.9805550619895921
+  },
+  "holdout_classification_at_threshold": {
+    "Accuracy": 0.67625,
+    "Precision": 0.4986225895316804,
+    "Recall": 0.7015503875968992,
+    "F1": 0.5829307568438004,
+    "ROC_AUC": 0.7517162962327297
+  },
+  "holdout_classification_at_0.5": {
+    "Accuracy": 0.7475,
+    "Precision": 0.6666666666666666,
+    "Recall": 0.43410852713178294,
+    "F1": 0.5258215962441315,
+    "ROC_AUC": 0.7517162962327297
+  },
+  "cv_score": 75.04497762074789,
+  "holdout_score": 74.19938272275257,
+  "notes": "Grid selection and CV estimates reuse the same development folds; holdout is confirmation, not an independent external test. Group audit is descriptive, not a fairness guarantee."
+}
