@@ -1,0 +1,2 @@
+Streamlit AppTest: PASS; form submitted using default inputs and locally generated saved models.
+{'Daily energy': '1.265 MWh', 'Overload probability': '35.5%'}
