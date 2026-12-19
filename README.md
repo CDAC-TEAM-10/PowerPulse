@@ -6,7 +6,7 @@ CDAC ML Case Study Hackathon: predict building daily energy consumption (MWh) an
 
 The official dataset has 4,000 training rows and 1,500 test rows. There are 15 input features describing building characteristics, occupancy, weather and equipment. Targets are `energy_mwh` (regression) and `peak_overload` (binary classification). Exclude IDs and both targets from model features. Submission: `id,energy_mwh,peak_overload`, with probabilities in [0,1]. Raw data are not committed; use the official Saarthi360 files.
 
-Official scoring combines R² and Gini (2 × ROC-AUC − 1), weighted equally. Public baseline: 60.3; target: 67.9. Team-reported public scores: original ANN 72.8, regression candidate 76.6. Local CV scores are not public leaderboard scores.
+Official scoring combines R² and Gini (2 × ROC-AUC − 1), weighted equally. Public baseline: 60.3; target: 67.9. Verified public leaderboard best: 77.1 (previous candidates 72.8 and 76.6). Local CV scores are not public leaderboard scores.
 
 ## Milestones and review evidence
 
@@ -14,12 +14,12 @@ Official scoring combines R² and Gini (2 × ROC-AUC − 1), weighted equally. P
 | --- | --- | --- |
 | 1. EDA and data quality | Implemented; portal AI checked | [EDA notebook](notebooks/01_eda.ipynb), [data inspection](src/inspect_data.py) |
 | 2. Features and leak-free pipeline | Implemented; portal AI checked | [feature engineering](src/features.py), [preprocessing](src/preprocessing.py), [data loader](src/data_loader.py), [config](src/config.py), [model contract](docs/MODEL_CONTRACT.md) |
-| 3. Regression family | Implemented; proof pending | [Executed regression notebook](notebooks/03_regression.ipynb) |
-| 4. Decision trees, bagging, random forest | In progress; fixed comparison baselines exist, tuned coursework not yet complete | [comparison script](scripts/compare_ann.py) |
-| 5. AdaBoost and XGBoost | In progress | [boosting notebook](notebooks/05_boosting.ipynb) |
-| 6. Neural networks (ANN) | Implemented; proof pending | [ANN comparison report](docs/ANN_COMPARISON.md), [ANN implementation](src/models/ann.py), [shared ANN](src/models/ann_shared.py), [training script](scripts/train_ann.py), [learning curves](reports/figures/ann_learning_curves.png), [CV metrics](reports/metrics/ann_comparison/cv_metrics.csv), [holdout metrics](reports/metrics/ann_comparison/holdout_metrics.csv) |
-| 7. Model evaluation and selection | Evaluation utilities ready; final all-model comparison pending | [evaluation module](src/evaluation.py), [ANN comparison](docs/ANN_COMPARISON.md) |
-| Final model card and prediction app | In progress | [model card](reports/model_card.md), [Streamlit app](app/streamlit_app.py) |
+| 3. Regression family | Implemented; portal AI checked | [Executed regression notebook](notebooks/03_regression.ipynb) |
+| 4. Decision trees, bagging, random forest | Implemented and tested; portal proof pending | [Executed notebook](notebooks/04_trees_ensembles.ipynb), [models](src/models/trees.py), [OOB](reports/metrics/final/oob.csv), [importance](reports/metrics/final/feature_importance.csv), [tree plot](reports/figures/final/tree_regression.png) |
+| 5. AdaBoost and XGBoost | Implemented and tested; portal proof pending | [Executed notebook](notebooks/05_boosting.ipynb), [models](src/models/boosting.py), [CV tuning](reports/metrics/final/tuning.csv), [early stopping](reports/metrics/final/early_stopping.csv) |
+| 6. Neural networks (ANN) | Implemented; portal AI checked | [ANN comparison report](docs/ANN_COMPARISON.md), [ANN implementation](src/models/ann.py), [shared ANN](src/models/ann_shared.py), [training script](scripts/train_ann.py), [learning curves](reports/figures/ann_learning_curves.png), [CV metrics](reports/metrics/ann_comparison/cv_metrics.csv), [holdout metrics](reports/metrics/ann_comparison/holdout_metrics.csv) |
+| 7. Model evaluation and selection | Implemented and tested; portal proof pending | [Executed notebook](notebooks/07_model_evaluation.ipynb), [comparison](reports/metrics/final/comparison.csv), [CV mean/std](reports/metrics/final/cv_metrics.csv), [evaluation plots](reports/figures/final/evaluation.png) |
+| Final model card and prediction app | Implemented and tested; portal proof pending | [model card](reports/model_card.md), [Streamlit app](app/streamlit_app.py), [inference](src/final_predict.py), [app smoke test](reports/metrics/final/app_smoke_test.txt) |
 
 ### Step 3: Regression family
 
@@ -29,12 +29,17 @@ The executed notebook compares Linear, Polynomial, Ridge, Lasso and Elastic Net 
 
 The original sklearn MLP predicts both targets with scaled inputs, early stopping and learning curves. A second ANN variant reuses the shared preprocessing pipeline. [ANN comparison report](docs/ANN_COMPARISON.md) documents the paired 80:20 validation and five-fold development comparison against decision tree, bagging and random forest baselines; those baselines are not the final tuned Step 4 submission. The original candidate is preserved at [ann_candidate_submission.csv](submissions/ann_candidate_submission.csv); the [shared candidate](reports/metrics/ann_comparison/ann_shared_candidate.csv) is separate.
 
+### Steps 4, 5, 7 and final app
+
+The [final evidence index](docs/FINAL_VALIDATION.md) links all executed notebooks, measured reports and plots. Decision Tree, Bagging, Random Forest, AdaBoost and XGBoost were trained and tuned for both targets on five development folds. OOB and feature importance are recorded; early-stopping selection uses training-only validation splits. The final comparison covers RMSE, MAE, R², accuracy, precision, recall, F1 and ROC-AUC, with mean and standard deviation, threshold selection on development OOF predictions, confusion matrix, ROC and residuals. Step 7 selected log-target polynomial Ridge and Logistic Regression based on development CV (75.045 local; 74.199 holdout); these are not official leaderboard scores. The Streamlit app was tested end to end using regenerated saved models and returns both MWh and overload probability.
+
 ## Reproduce
 
 1. Use Python 3.11 or compatible environment; install `requirements.txt`.
 2. Download official `train.csv`, `test.csv` and `sample_submission.csv` to `data/raw/`.
 3. Run `python -m src.inspect_data` from the repository root and open the milestone notebooks.
 4. Run `python -m scripts.compare_ann` for the ANN comparison and `python -m unittest discover -s tests` for tests. Run the regression notebook end to end for its candidate CSV.
+5. Run `python -m scripts.run_final_evaluation` to reproduce the full comparison, plots and locally saved selected models. Run `python -m streamlit run app/streamlit_app.py` to use the prediction app. Model binary files are intentionally ignored and regenerated by training.
 
 ## Team workflow
 
