@@ -8,7 +8,9 @@ estimator is cross-validated, preventing preprocessing leakage.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -22,12 +24,16 @@ ID_COLUMN = "id"
 ENERGY_TARGET = "energy_mwh"
 OVERLOAD_TARGET = "peak_overload"
 CATEGORICAL_COLUMNS = ["building_type", "city", "day_type", "hvac_type", "insulation"]
-NUMERIC_COLUMNS = [
+RAW_NUMERIC_COLUMNS = [
     "floor_area_m2", "year_built", "floors", "occupancy_pct", "month", "avg_temp_c",
-    "humidity_pct", "solar_panels", "led_lighting_pct", "ev_chargers", "building_age",
+    "humidity_pct", "solar_panels", "led_lighting_pct", "ev_chargers",
+]
+NUMERIC_COLUMNS = [
+    *RAW_NUMERIC_COLUMNS, "building_age",
     "area_per_floor", "occupied_floor_area", "cooling_degrees_c", "temperature_squared",
     "month_sin", "month_cos", "is_weekend",
 ]
+RAW_FEATURE_COLUMNS = [*CATEGORICAL_COLUMNS, *RAW_NUMERIC_COLUMNS]
 
 
 @dataclass(frozen=True)
@@ -78,7 +84,11 @@ class PowerPulseFeatureEngineer(BaseEstimator, TransformerMixin):
 def feature_frame(frame: pd.DataFrame) -> pd.DataFrame:
     """Return raw model inputs, removing IDs and targets when present."""
     excluded = {ID_COLUMN, ENERGY_TARGET, OVERLOAD_TARGET}
-    return frame.drop(columns=[column for column in excluded if column in frame], errors="ignore")
+    features = frame.drop(columns=[column for column in excluded if column in frame], errors="ignore")
+    missing = sorted(set(RAW_FEATURE_COLUMNS).difference(features.columns))
+    if missing:
+        raise ValueError(f"Missing required ANN raw feature columns: {missing}")
+    return features
 
 
 def build_preprocessor() -> ColumnTransformer:
@@ -150,6 +160,35 @@ def fit_ann_models(train: pd.DataFrame) -> tuple[TransformedTargetRegressor, Pip
         build_energy_ann().fit(X, train[ENERGY_TARGET]),
         build_overload_ann().fit(X, train[OVERLOAD_TARGET]),
     )
+
+
+def save_ann_models(
+    energy_model: TransformedTargetRegressor, overload_model: Pipeline, artifacts_dir: str | Path
+) -> tuple[Path, Path]:
+    """Persist the complete fitted preprocessing-and-model pipelines together."""
+    artifacts_dir = Path(artifacts_dir)
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    energy_path = artifacts_dir / "ann_energy_regressor.joblib"
+    overload_path = artifacts_dir / "ann_overload_classifier.joblib"
+    joblib.dump(energy_model, energy_path)
+    joblib.dump(overload_model, overload_path)
+    return energy_path, overload_path
+
+
+def load_ann_models(artifacts_dir: str | Path) -> tuple[TransformedTargetRegressor, Pipeline]:
+    """Load the two fitted ANN pipelines saved by :func:`save_ann_models`."""
+    artifacts_dir = Path(artifacts_dir)
+    return (
+        joblib.load(artifacts_dir / "ann_energy_regressor.joblib"),
+        joblib.load(artifacts_dir / "ann_overload_classifier.joblib"),
+    )
+
+
+def warning_labels(probability: np.ndarray, threshold: float) -> np.ndarray:
+    """Convert overload probabilities to warning labels at a stored threshold."""
+    if not 0 < threshold < 1:
+        raise ValueError("Warning threshold must be strictly between zero and one.")
+    return np.asarray(probability) >= threshold
 
 
 def ann_predictions(

@@ -4,35 +4,39 @@
 
 The ANN component contains two independent feed-forward models: an
 `MLPRegressor` with a `log1p` target transform for `energy_mwh`, and an
-`MLPClassifier` returning `peak_overload` probability. IDs are excluded.
+`MLPClassifier` returning a `peak_overload` probability. IDs and targets are
+excluded. Median/mode imputation, one-hot encoding, standardisation, and
+engineered features are inside sklearn pipelines, so each fitted fold learns
+preprocessing only from its training rows.
 
-Median/mode imputation, one-hot encoding, standardisation and engineered
-features are all inside sklearn pipelines, so cross-validation does not leak
-preprocessing fitted on validation folds.
+## Validation protocol
 
-### Initial validation evidence
+`scripts/train_ann.py` makes a stratified 80/20 holdout split for
+`peak_overload`. It uses only the 80% development partition for shuffled,
+five-fold cross-validation and out-of-fold overload probabilities. The warning
+threshold is selected from those out-of-fold probabilities; the untouched 20%
+holdout is used once for final reported metrics.
 
-The 4,000-row training run used a stratified 80/20 holdout plus five-fold CV.
+The run writes both CV and holdout results to `reports/metrics/ann_metrics.json`.
+Do not quote a metric unless that JSON was created from the dataset and commit
+being discussed. The committed raw CSV files are intentionally ignored, so
+results cannot be independently reproduced without the source data.
 
-| Target | Holdout | 5-fold CV |
-|---|---:|---:|
-| Energy RMSE | 0.5324 | 0.4103 ± 0.0698 |
-| Energy MAE | 0.2578 | 0.2226 ± 0.0242 |
-| Energy R² | 0.9716 | 0.9754 ± 0.0028 |
-| Overload ROC-AUC | 0.7427 | 0.7326 ± 0.0251 |
-| Overload F1 | 0.5167 at 0.50 | 0.4933 ± 0.0419 at 0.50 |
-
-For earlier warnings, a validation-only candidate threshold of **0.28** reached
-recall 0.7287 and F1 0.5884. Choose the final threshold from the business cost
-of missed overloads versus unnecessary warnings, never test-set labels.
+`peak_overload` is emitted as a probability by default. The selected warning
+threshold is saved in `artifacts/models/ann_metadata.json`; consumers requiring
+hard warning labels must apply that stored threshold explicitly. Confirm the
+competition's submission contract before changing probabilities to labels.
 
 ## Reproduce
 
 ```bash
-python scripts/train_ann.py \
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q
+python3 scripts/train_ann.py \
   --train data/raw/powerpulse_train.csv \
   --test data/raw/powerpulse_test.csv
 ```
 
-The command writes ignored fitted model binaries, a candidate submission CSV,
-validation metrics and learning-curve figure.
+The command writes ignored fitted pipelines, their metadata (including input
+hashes and the selected threshold), a candidate submission CSV, validation
+metrics, and learning curves.
