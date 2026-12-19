@@ -1,0 +1,14 @@
+{
+  "train_rows": 4000,
+  "test_rows": 1500,
+  "development_rows": 3200,
+  "holdout_rows": 800,
+  "seed": 42,
+  "folds": 5,
+  "train_sha256": "a0d6f030cade55371203587a4a6639f6f198869aaf007bbaa23d5d421812a184",
+  "test_sha256": "a287b1d704fc2c16209cba29be43d04b6ccfdb77eda2bf646e92a7bb1244d0e9",
+  "python": "3.12.16",
+  "sklearn": "1.8.0",
+  "classification_threshold": 0.5,
+  "note": "Fixed baselines, shared stratified development folds; local score is not public leaderboard score."
+}
