@@ -25,3 +25,14 @@ The 4,000-row training run used a stratified 80/20 holdout plus five-fold CV.
 For earlier warnings, a validation-only candidate threshold of **0.28** reached
 recall 0.7287 and F1 0.5884. Choose the final threshold from the business cost
 of missed overloads versus unnecessary warnings, never test-set labels.
+
+## Reproduce
+
+```bash
+python scripts/train_ann.py \
+  --train data/raw/powerpulse_train.csv \
+  --test data/raw/powerpulse_test.csv
+```
+
+The command writes ignored fitted model binaries, a candidate submission CSV,
+validation metrics and learning-curve figure.
