@@ -14,3 +14,4 @@ data/raw/*.csv
 artifacts/models/*.pkl
 artifacts/models/*.joblib
 artifacts/models/*.keras
+.mplconfig/
